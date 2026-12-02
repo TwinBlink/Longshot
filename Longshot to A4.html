@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Longshot → A4</title>
+<style>
+  :root{
+    --bg:#efede7;
+    --stage:#e6e2d9;
+    --panel:#ffffff;
+    --ink:#1d2327;
+    --muted:#707a83;
+    --line:#e7e3db;
+    --accent:#0e6f66;
+    --accent-soft:#d9ece9;
+    --shadow:0 18px 40px rgba(30,35,40,.14);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:1460px;margin:0 auto;padding:22px 22px 34px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .mark{
+    width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+    background:var(--accent);color:#fff;font-weight:800;font-size:20px;
+    box-shadow:0 6px 14px rgba(14,111,102,.28);
+  }
+  h1{margin:0;font-size:19px;letter-spacing:-.01em}
+  h1 .arrow{color:var(--accent);font-weight:700}
+  .brand p{margin:2px 0 0;color:var(--muted);font-size:12.5px;max-width:640px}
+  .badge{
+    font-size:11.5px;color:var(--muted);border:1px solid var(--line);
+    background:#fff;padding:6px 10px;border-radius:999px;white-space:nowrap;
+  }
+
+  main{display:grid;grid-template-columns:minmax(0,1fr) 356px;gap:20px;align-items:start}
+
+  .stage{
+    position:relative;background:var(--stage);border-radius:var(--radius);
+    padding:22px;min-height:520px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;overflow:hidden;
+    border:1px solid #ded9cf;
+  }
+  .drop{
+    width:min(520px,100%);border:2px dashed #c9c3b7;border-radius:18px;
+    background:rgba(255,255,255,.55);padding:38px 26px;text-align:center;
+    transition:border-color .15s, background .15s, transform .15s;
+  }
+  .drop.over{border-color:var(--accent);background:#fff;transform:scale(1.01)}
+  .drop-icon{
+    width:56px;height:56px;margin:0 auto 14px;border-radius:50%;
+    display:grid;place-items:center;font-size:26px;color:var(--accent);
+    background:var(--accent-soft);
+  }
+  .drop-title{font-weight:650;font-size:17px}
+  .drop-sub{color:var(--muted);font-size:13.5px;margin-top:4px}
+  .drop-note{color:#9aa1a7;font-size:11.5px;margin-top:12px}
+  .link{
+    border:0;background:none;color:var(--accent);font:inherit;font-weight:600;
+    cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;
+  }
+  .drop .primary{margin-top:18px}
+
+  .viewer{width:100%;display:flex;justify-content:center}
+  #preview{
+    display:block;max-width:100%;max-height:calc(100vh - 250px);width:auto;height:auto;
+    background:#fff;border-radius:2px;box-shadow:var(--shadow);
+  }
+  .ghost{
+    border:1px solid #cfc9bd;background:#fff;color:var(--ink);border-radius:999px;
+    padding:7px 12px;font-size:12px;cursor:pointer;white-space:nowrap;
+  }
+  .ghost:hover{border-color:#b8b1a3}
+
+  .stats{
+    width:100%;max-width:760px;margin-top:18px;background:rgba(255,255,255,.72);
+    border:1px solid #ddd8cd;border-radius:14px;padding:12px 16px;
+    display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;
+  }
+  .stats .big{display:flex;align-items:baseline;gap:8px}
+  .stats .big b{font-size:26px;letter-spacing:-.02em;color:var(--accent)}
+  .stats .big span{font-size:12px;color:var(--muted)}
+  .facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin-left:auto}
+  .facts span{display:flex;flex-direction:column;line-height:1.25}
+  .facts i{font-style:normal;font-size:10.5px;color:#8a9096;text-transform:uppercase;letter-spacing:.05em}
+  .facts b{font-size:12.5px;font-weight:600}
+
+  .panel{
+    background:var(--panel);border-radius:var(--radius);border:1px solid var(--line);
+    padding:6px 18px 18px;box-shadow:0 10px 30px rgba(40,45,50,.05);
+    position:sticky;top:18px;
+  }
+  .group{padding:15px 0;border-bottom:1px solid var(--line)}
+  .group:last-child{border-bottom:0}
+  .group-title{
+    font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:#8a9096;margin-bottom:10px;
+  }
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 0}
+  .row label{font-size:13.5px;color:#333c42;display:flex;align-items:center;gap:6px}
+  .row label b{color:var(--muted);font-weight:600;font-size:12px}
+  select,input[type=number]{
+    font:inherit;font-size:13px;color:var(--ink);background:#fbfaf7;
+    border:1px solid #ddd8ce;border-radius:9px;padding:7px 9px;min-width:0;
+  }
+  select{max-width:190px}
+  select:focus,input:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  input[type=range]{width:100%;accent-color:var(--accent);margin-top:2px}
+  .row.stack{display:block}
+  .row.stack input{margin-top:2px}
+  .inline{display:flex;align-items:center;gap:10px}
+  input[type=number]{width:58px;text-align:center}
+  .inline input:disabled{opacity:.45}
+  .switch{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+  .switch input{accent-color:var(--accent)}
+  .check{display:flex;align-items:flex-start;gap:9px;font-size:13px;margin:10px 0;cursor:pointer}
+  .check input{margin-top:2px;accent-color:var(--accent)}
+  .check em{color:var(--muted);font-style:normal}
+  .hint{font-size:12px;color:var(--muted);margin-top:-2px}
+  .hint.small{font-size:11.5px;line-height:1.4;margin-top:8px}
+  #dpiHint{white-space:pre-line}
+  #autoHint{min-height:18px}
+
+  .panel.idle .cov{display:none}
+  .cov{display:flex;align-items:flex-end;gap:3px;height:74px;margin:4px 0 12px;padding:0 1px}
+  .cov .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%}
+  .cov .b i{display:block;width:100%;border-radius:3px 3px 1px 1px;background:#d5dbd9;min-height:2px;transition:background .15s}
+  .cov .b.on i{background:var(--accent)}
+  .cov .b b{font-size:8.5px;font-weight:600;color:#9aa1a7;line-height:1}
+  .cov .b.on b{color:var(--accent)}
+  .cov .b span{font-size:8px;color:#b3b8bc;line-height:1}
+
+  .primary{
+    font:inherit;font-weight:600;font-size:13.5px;color:#fff;background:var(--accent);
+    border:0;border-radius:10px;padding:11px 16px;cursor:pointer;
+    box-shadow:0 6px 14px rgba(14,111,102,.22);
+  }
+  .primary:hover{background:#0b5d55}
+  .primary:disabled{opacity:.45;cursor:default;box-shadow:none}
+  .primary.big{width:100%;padding:13px 16px;font-size:14px}
+  .export{padding-top:16px}
+  #outSize{font-size:12px;margin-top:8px;text-align:center}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:#1d2327;color:#fff;font-size:13px;padding:10px 16px;border-radius:10px;
+    opacity:0;pointer-events:none;transition:.2s;max-width:80vw;
+  }
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:1040px){
+    main{grid-template-columns:1fr}
+    .panel{position:static;order:2}
+    .stage{order:1}
+    #preview{max-height:none}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="mark">L</div>
+      <div>
+        <h1>Longshot <span class="arrow">→</span> A4</h1>
+        <p>Takes one very long screenshot, cuts it into side-by-side columns and chooses the column count that covers the most of an A4 sheet.</p>
+      </div>
+    </div>
+    <div class="badge">Offline · nothing is uploaded</div>
+  </header>
+
+  <main>
+    <section class="stage" id="stage">
+      <div class="drop" id="drop">
+        <div class="drop-icon">⇩</div>
+        <div class="drop-title">Drop a long screenshot</div>
+        <div class="drop-sub"><button class="link" id="browseLink">choose a file</button> or paste with Ctrl&nbsp;+&nbsp;V</div>
+        <div class="drop-note">PNG · JPG · WebP — processed on this device</div>
+        <button class="primary" id="browseBtn">Choose image</button>
+        <input id="file" type="file" accept="image/*" hidden/>
+      </div>
+
+      <div class="viewer" id="viewer" hidden>
+        <canvas id="preview"></canvas>
+      </div>
+
+      <div class="stats" id="stats" hidden>
+        <div class="big"><b id="covBig">—</b><span>of the sheet covered</span></div>
+        <div class="facts">
+          <span><i>Columns</i><b id="fCols">—</b></span>
+          <span><i>Column size</i><b id="fSize">—</b></span>
+          <span><i>Output</i><b id="fOut">—</b></span>
+          <span><i>Source</i><b id="fSrc">—</b></span>
+        </div>
+        <button class="ghost" id="reset" hidden>Replace image</button>
+      </div>
+    </section>
+
+    <aside class="panel idle" id="panel">
+      <div class="group">
+        <div class="group-title">Layout</div>
+        <div class="row">
+          <label for="cols">Columns</label>
+          <div class="inline">
+            <label class="switch"><input type="checkbox" id="auto" checked/><span>Auto</span></label>
+            <input type="number" id="cols" min="1" max="12" value="3" disabled/>
+          </div>
+        </div>
+        <div class="hint" id="autoHint">Load a long screenshot to see the best column count.</div>
+        <div class="cov" id="cov" title="Coverage of the sheet for 1–12 columns"></div>
+
+        <div class="row">
+          <label for="paper">Paper</label>
+          <select id="paper">
+            <option value="A4" selected>A4 — 297 × 210 mm</option>
+            <option value="A3">A3 — 420 × 297 mm</option>
+            <option value="Letter">Letter — 279 × 216 mm</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="orient">Orientation</label>
+          <select id="orient">
+            <option value="landscape" selected>Landscape</option>
+            <option value="portrait">Portrait</option>
+          </select>
+        </div>
+        <div class="row stack">
+          <label for="margin">Margin <b id="marginV">5 mm</b></label>
+          <input type="range" id="margin" min="0" max="20" step="1" value="5"/>
+        </div>
+        <div class="row stack">
+          <label for="gutter">Gutter <b id="gutterV">3 mm</b></label>
+          <input type="range" id="gutter" min="0" max="10" step="0.5" value="3"/>
+        </div>
+        <div class="row">
+          <label for="bg">Background</label>
+          <select id="bg">
+            <option value="white" selected>White</option>
+            <option value="warm">Warm paper</option>
+            <option value="black">Black</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">Quality</div>
+        <div class="row">
+          <label for="dpi">Export DPI</label>
+          <select id="dpi">
+            <option value="auto" selected>Auto — source quality</option>
+            <option value="150">150</option>
+            <option value="300">300</option>
+            <option value="600">600</option>
+          </select>
+        </div>
+        <div class="hint small" id="dpiHint"></div>
+        <label class="check"><input type="checkbox" id="smart" checked/>
+          <span>Snap cuts to blank gaps <em>— avoids slicing through text lines</em></span></label>
+        <label class="check"><input type="checkbox" id="trim" checked/>
+          <span>Trim blank top/bottom edges</span></label>
+      </div>
+
+      <div class="group export">
+        <button class="primary big" id="download" disabled>Download A4 PNG</button>
+        <div class="hint" id="outSize">—</div>
+        <div class="hint small">Print at 100% (not “fit to page”). Set your printer’s margins to 0 if it supports borderless printing.</div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (s) => document.querySelector(s);
+  const MM = 25.4;
+  const MAXN = 12;
+  const MAXPIX = 64e6;          // cap decoded pixels for huge screenshots
+  const PAPERS = { A4:{w:297,h:210}, A3:{w:420,h:297}, Letter:{w:279.4,h:215.9} };
+
+  const el = {
+    stage: $("#stage"), panel: $("#panel"),
+    drop: $("#drop"), viewer: $("#viewer"), canvas: $("#preview"),
+    stats: $("#stats"), covBig: $("#covBig"), fCols: $("#fCols"), fSize: $("#fSize"),
+    fOut: $("#fOut"), fSrc: $("#fSrc"),
+    file: $("#file"), browseLink: $("#browseLink"), browseBtn: $("#browseBtn"),
+    reset: $("#reset"), toast: $("#toast"),
+    auto: $("#auto"), cols: $("#cols"), autoHint: $("#autoHint"), cov: $("#cov"),
+    paper: $("#paper"), orient: $("#orient"), margin: $("#margin"), gutter: $("#gutter"),
+    marginV: $("#marginV"), gutterV: $("#gutterV"), bg: $("#bg"), dpi: $("#dpi"),
+    dpiHint: $("#dpiHint"),
+    smart: $("#smart"), trim: $("#trim"), download: $("#download"), outSize: $("#outSize"),
+  };
+
+  const settings = {
+    auto: true, columns: 3, paper: "A4", orientation: "landscape",
+    margin: 5, gutter: 3, bg: "white", dpi: "auto", smart: true, trim: true,
+  };
+
+  const state = {
+    bitmap: null, preview: null, w: 0, h: 0, orig: null,
+    an: null, name: "image", last: null, busy: false,
+  };
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const pct = (x) => (x * 100).toFixed(1) + "%";
+
+  /* ---------------- paper / layout maths ---------------- */
+
+  function paperMM() {
+    const p = PAPERS[settings.paper];
+    return settings.orientation === "portrait" ? [p.h, p.w] : [p.w, p.h];
+  }
+
+  function contentRange() {
+    if (!settings.trim || !state.an) return { top: 0, bottom: state.h };
+    const an = state.an, as = an.as;
+    // Only remove real blank borders (>=1.5% of the height). Small padding, like the
+    // inside of a white input bar, is left alone so nothing gets visually clipped.
+    const minBand = Math.max(10, Math.round(an.ah * 0.015));
+    let top = 0, bottom = state.h;
+    if (an.topA >= minBand) top = Math.max(0, Math.floor((an.topA - 2) / as));
+    if (an.ah - 1 - an.bottomA >= minBand) bottom = Math.min(state.h, Math.ceil((an.bottomA + 2) / as));
+    if (bottom - top < 8) return { top: 0, bottom: state.h };
+    return { top, bottom };
+  }
+
+  // s = mm of paper per source pixel
+  function computeLayout(N) {
+    const [pw, ph] = paperMM();
+    const m = settings.margin, g = settings.gutter;
+    const { top, bottom } = contentRange();
+    const H = bottom - top;
+    const availW = pw - 2 * m, availH = ph - 2 * m;
+    const s = Math.min((availW - (N - 1) * g) / (N * state.w), (availH * N) / H);
+    const colW = state.w * s, colH = (H / N) * s;
+    const totalW = N * colW + (N - 1) * g;
+    return {
+      N, s, colW, colH, totalW, top, bottom, H,
+      x0: (pw - totalW) / 2, y0: (ph - colH) / 2,
+      coverage: s > 0 ? (N * colW * colH) / (pw * ph) : 0,
+    };
+  }
+
+  function chooseColumns() {
+    const cov = [];
+    let bestN = 1, bestC = -1;
+    for (let n = 1; n <= MAXN; n++) {
+      const L = computeLayout(n);
+      cov[n] = L.coverage;
+      if (L.coverage > bestC + 1e-9) { bestC = L.coverage; bestN = n; }
+    }
+    const N = settings.auto ? bestN : clamp(Math.round(settings.columns), 1, MAXN);
+    return { N, cov, bestN };
+  }
+
+  /* ---------------- export resolution ---------------- */
+
+  // DPI at which one source pixel maps to one output pixel: the most detail
+  // the loaded image can possibly carry on this sheet.
+  function nativeDpi(L) {
+    return L && L.s > 0 ? MM / L.s : 300;
+  }
+
+  // Largest DPI whose page size still fits inside common canvas limits
+  // (16384 px per side, ~120 MP total), so an auto export never comes out blank.
+  function dpiCap() {
+    const [pw, ph] = paperMM();
+    const iw = pw / MM, ih = ph / MM;
+    return Math.min(1200, 16000 / iw, 16000 / ih, Math.sqrt(120e6 / (iw * ih)));
+  }
+
+  function dpiFor(L) {
+    if (settings.dpi !== "auto") return +settings.dpi;
+    return clamp(Math.round(nativeDpi(L)), 72, Math.floor(dpiCap()));
+  }
+
+  function dpiLabel(L) {
+    if (settings.dpi !== "auto") return `${settings.dpi} DPI`;
+    return L ? `${dpiFor(L)} DPI · source` : "source quality";
+  }
+
+  /* ---------------- smart cuts ---------------- */
+
+  function snapCut(ideal, hSrc) {
+    if (!state.an) return ideal;
+    const an = state.an, as = an.as;
+    const aIdeal = ideal * as;
+    // Search up to ~3% of the column height for a gap. Text lines leave ~7px gaps,
+    // message boundaries ~35px; the longest gap wins so cuts land between blocks.
+    const rad = Math.max(24, Math.min(hSrc * 0.03, 600)) * as;
+    const lo = Math.max(1, Math.floor(aIdeal - rad));
+    const hi = Math.min(an.ah - 2, Math.ceil(aIdeal + rad));
+    let best = -1, bestRun = -1, bestD = Infinity;
+    for (let a = lo; a <= hi; a++) {
+      if (!an.blank[a]) continue;
+      let l = a, r = a;
+      while (l > 0 && an.blank[l - 1]) l--;
+      while (r < an.ah - 1 && an.blank[r + 1]) r++;
+      // Cut through the middle of the gap so the text has breathing room on both
+      // sides. Do not clamp it into the search window: that would land on text
+      // when the gap straddles the window edge.
+      const center = Math.round((l + r) / 2);
+      const run = r - l + 1, d = Math.abs(center - aIdeal);
+      if (run > bestRun || (run === bestRun && d < bestD)) { bestRun = run; bestD = d; best = center; }
+    }
+    return best < 0 ? ideal : Math.round(best / as);
+  }
+
+  function computeCuts(N, L) {
+    const { top, H } = L;
+    const h = H / N;
+    const cuts = [top];
+    for (let i = 1; i < N; i++) {
+      const ideal = top + Math.round(i * h);
+      cuts.push(settings.smart ? snapCut(ideal, h) : ideal);
+    }
+    cuts.push(top + H);
+    return cuts;
+  }
+
+  /* ---------------- analysis (row profile) ---------------- */
+
+  function analyze() {
+    const aw = 512;
+    const ah = Math.max(1, Math.round(state.h * aw / state.w));
+    const c = document.createElement("canvas");
+    c.width = aw; c.height = ah;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.imageSmoothingQuality = "high";
+    g.drawImage(state.bitmap, 0, 0, aw, ah);
+    const d = g.getImageData(0, 0, aw, ah).data;
+
+    const ink = new Float32Array(ah);
+    const hist = new Uint32Array(256);
+    for (let y = 0; y < ah; y++) {
+      hist.fill(0);
+      const off = y * aw * 4;
+      for (let x = 0; x < aw; x++) {
+        const i = off + x * 4;
+        const v = (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) | 0;
+        hist[v]++;
+      }
+      let med = 0, acc = 0;
+      for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= aw / 2) { med = v; break; } }
+      let cnt = 0;
+      for (let x = 0; x < aw; x++) {
+        const i = off + x * 4;
+        const v = (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) | 0;
+        if (Math.abs(v - med) > 60) cnt++;
+      }
+      ink[y] = cnt / aw;
+    }
+
+    // A row counts as blank only if it has (almost) no strong-contrast pixels:
+    // text, icons and bubble edges all register, faint wallpaper texture does not.
+    const blankTh = 0.004;
+    const blank = new Uint8Array(ah);
+    for (let y = 0; y < ah; y++) blank[y] = ink[y] < blankTh ? 1 : 0;
+
+    let top = 0, bottom = ah - 1;
+    const thTrim = 0.006;
+    while (top < ah - 1 && ink[top] < thTrim) top++;
+    while (bottom > top && ink[bottom] < thTrim) bottom--;
+
+    state.an = { aw, ah, ink, blank, topA: top, bottomA: bottom, as: ah / state.h };
+  }
+
+  /* ---------------- image loading ---------------- */
+
+  async function fileDims(blob) {
+    try {
+      const buf = new Uint8Array(await blob.slice(0, 65536).arrayBuffer());
+      const dv = new DataView(buf.buffer);
+      if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47)
+        return { w: dv.getUint32(16), h: dv.getUint32(20) };
+      if (buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46)
+        return { w: dv.getUint16(6, true), h: dv.getUint16(8, true) };
+      if (buf[0] === 0xff && buf[1] === 0xd8) {
+        let o = 2;
+        while (o + 9 < buf.length) {
+          if (buf[o] !== 0xff) { o++; continue; }
+          const m = buf[o + 1];
+          if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc)
+            return { h: dv.getUint16(o + 5), w: dv.getUint16(o + 7) };
+          const len = dv.getUint16(o + 2);
+          if (len < 2) break;
+          o += 2 + len;
+        }
+      }
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  async function decodeBlob(blob, dim) {
+    try {
+      if (dim && dim.w * dim.h > MAXPIX) {
+        const k = Math.sqrt(MAXPIX / (dim.w * dim.h));
+        const opt = { resizeQuality: "high" };
+        if (dim.w >= dim.h) opt.resizeWidth = Math.max(1, Math.round(dim.w * k));
+        else opt.resizeHeight = Math.max(1, Math.round(dim.h * k));
+        return await createImageBitmap(blob, opt);
+      }
+      return await createImageBitmap(blob);
+    } catch (e) {
+      // fallback for browsers without resize support (or when the bitmap is too big)
+      const url = URL.createObjectURL(blob);
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const k = dim && dim.w * dim.h > MAXPIX ? Math.sqrt(MAXPIX / (dim.w * dim.h)) : 1;
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.naturalWidth * k));
+        c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        return c;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+  }
+
+  async function loadBlob(blob, name) {
+    if (state.busy) return;
+    state.busy = true;
+    elsBusy(true, "Reading image…");
+    try {
+      const dim = await fileDims(blob);
+      const bmp = await decodeBlob(blob, dim);
+      state.bitmap = bmp;
+      state.orig = dim;
+      state.w = bmp.width;
+      state.h = bmp.height;
+      state.name = (name || "image").replace(/\.[^.]+$/, "");
+      analyze();
+
+      const pw = Math.min(1500, state.w);
+      try {
+        state.preview = pw < state.w
+          ? await createImageBitmap(bmp, { resizeWidth: pw, resizeQuality: "high" })
+          : bmp;
+      } catch (e) {
+        // fallback: downscale through a canvas
+        const c = document.createElement("canvas");
+        c.width = pw;
+        c.height = Math.max(1, Math.round(state.h * pw / state.w));
+        const g = c.getContext("2d");
+        g.imageSmoothingQuality = "high";
+        g.drawImage(bmp, 0, 0, c.width, c.height);
+        state.preview = c;
+      }
+
+      if (state.an) {
+        // start from the auto choice on each new image
+        settings.auto = true;
+        el.auto.checked = true;
+        el.cols.disabled = true;
+      }
+      showLoaded();
+      recompute();
+    } catch (err) {
+      console.error(err);
+      toast("Could not open that image — it may be too large for this browser.");
+    } finally {
+      state.busy = false;
+      elsBusy(false);
+    }
+  }
+
+  function showLoaded() {
+    el.drop.hidden = true;
+    el.viewer.hidden = false;
+    el.stats.hidden = false;
+    el.reset.hidden = false;
+    el.panel.classList.remove("idle");
+    el.download.disabled = false;
+  }
+
+  function resetImage() {
+    if (state.bitmap && state.bitmap.close) state.bitmap.close();
+    if (state.preview && state.preview !== state.bitmap && state.preview.close) state.preview.close();
+    state.bitmap = state.preview = null;
+    state.an = null;
+    state.last = null;
+    state.orig = null;
+    state.w = state.h = 0;
+    el.drop.hidden = false;
+    el.viewer.hidden = true;
+    el.stats.hidden = true;
+    el.reset.hidden = true;
+    el.panel.classList.add("idle");
+    el.autoHint.textContent = "Load a long screenshot to see the best column count.";
+    el.dpiHint.textContent = "";
+    el.download.disabled = true;
+    el.download.textContent = "Download A4 PNG";
+    el.canvas.width = el.canvas.height = 0;
+  }
+
+  /* ---------------- rendering ---------------- */
+
+  function bgColor() {
+    return settings.bg === "black" ? "#000000" : settings.bg === "warm" ? "#f4f1ec" : "#ffffff";
+  }
+
+  function recompute() {
+    if (!state.bitmap) return;
+    if (document.hidden) { draw(); return; }   // rAF is paused in background tabs
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(draw);
+  }
+  let rafId = 0;
+
+  function draw() {
+    rafId = 0;
+    if (!state.bitmap) return;
+
+    const { N, cov, bestN } = chooseColumns();
+    const L = computeLayout(N);
+    const cuts = computeCuts(N, L);
+    state.last = { N, L, cuts, cov, bestN };
+
+    const [pw, ph] = paperMM();
+    const W = 1500, H = Math.max(1, Math.round(W * ph / pw));
+    const c = el.canvas;
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = bgColor();
+    ctx.fillRect(0, 0, W, H);
+
+    const k = W / pw;
+    const src = state.preview || state.bitmap;
+    const srcK = src.width / state.w;
+    const colW = L.colW * k, colH = L.colH * k;
+    const gap = settings.gutter * k;
+    const x0 = L.x0 * k, y0 = L.y0 * k;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    for (let i = 0; i < N; i++) {
+      const sy = cuts[i] * srcK;
+      const sh = (cuts[i + 1] - cuts[i]) * srcK;
+      if (sh <= 0) continue;
+      ctx.drawImage(src, 0, sy, src.width, sh, x0 + i * (colW + gap), y0, colW, colH);
+    }
+
+    updateUI(N, L, cov, bestN);
+  }
+
+  function updateUI(N, L, cov, bestN) {
+    el.covBig.textContent = pct(L.coverage);
+    el.fCols.textContent = String(N);
+    el.fSize.textContent = `${L.colW.toFixed(1)} × ${L.colH.toFixed(1)} mm`;
+    const dpi = dpiFor(L);
+    const [pw, ph] = paperMM();
+    const Wpx = Math.round(pw / MM * dpi), Hpx = Math.round(ph / MM * dpi);
+    el.fOut.textContent = `${Wpx} × ${Hpx} px`;
+    el.fSrc.textContent = `${state.w} × ${state.h} px`;
+    el.fSrc.title = state.orig && (state.orig.w !== state.w || state.orig.h !== state.h)
+      ? `Decoded at ${state.w} × ${state.h} from ${state.orig.w} × ${state.orig.h} px` : "";
+
+    // DPI hint: explain where the auto value comes from
+    const nat = nativeDpi(L);
+    if (settings.dpi === "auto") {
+      const capped = dpi < Math.round(nat);
+      const mp = (Wpx * Hpx) / 1e6;
+      el.dpiHint.textContent = capped
+        ? `Capped at ${dpi} DPI to fit browser canvas limits (image is ${Math.round(nat)} DPI).`
+        : `${dpi} DPI is 1:1 with the image — every source pixel lands on one output pixel.` +
+          (mp > 40 ? `\n${Math.round(mp)} MP export; encoding can take a few seconds.` : "");
+    } else {
+      const d = +settings.dpi;
+      el.dpiHint.textContent = d > nat + 1
+        ? `Above the image's ${Math.round(nat)} DPI — bigger file, no extra detail.`
+        : d < nat - 1
+          ? `Below the image's ${Math.round(nat)} DPI — smaller file, softer print.`
+          : `Matches the image's ${Math.round(nat)} DPI.`;
+    }
+
+    el.autoHint.textContent = settings.auto
+      ? `Auto: ${bestN} columns is the best fit for this sheet.`
+      : `Manual: ${N} columns covers ${pct(L.coverage)} — best is ${bestN}.`;
+    el.autoHint.style.color = (!settings.auto && N !== bestN) ? "#a16207" : "";
+
+    // coverage chart
+    const frag = document.createDocumentFragment();
+    const maxC = Math.max(...cov.slice(1), 0.0001);
+    for (let n = 1; n <= MAXN; n++) {
+      const b = document.createElement("div");
+      b.className = "b" + (n === N ? " on" : "");
+      const bar = document.createElement("i");
+      bar.style.height = Math.max(2, (cov[n] / maxC) * 46) + "px";
+      const lab = document.createElement("b");
+      lab.textContent = n;
+      const val = document.createElement("span");
+      val.textContent = Math.round(cov[n] * 100) + "%";
+      b.append(bar, lab, val);
+      frag.append(b);
+    }
+    el.cov.replaceChildren(frag);
+
+    el.outSize.textContent = `PNG ${Wpx} × ${Hpx} px · ${dpiLabel(L)}`;
+    el.download.textContent = `Download A4 PNG (${dpiLabel(L)})`;
+    if (!settings.auto) el.cols.value = N;
+  }
+
+  /* ---------------- export ---------------- */
+
+  async function exportPNG() {
+    if (!state.bitmap || !state.last || state.busy) return;
+    state.busy = true;
+    elsBusy(true, "Rendering A4…");
+    await new Promise((r) => setTimeout(r, 40));
+    try {
+      const { N, L, cuts } = state.last;
+      const [pw, ph] = paperMM();
+      const dpi = dpiFor(L);
+      const ppm = dpi / MM;
+      const W = Math.round(pw * ppm), H = Math.round(ph * ppm);
+
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.fillStyle = bgColor();
+      ctx.fillRect(0, 0, W, H);
+
+      const colW = L.colW * ppm, colH = L.colH * ppm;
+      const gap = settings.gutter * ppm;
+      const x0 = L.x0 * ppm, y0 = L.y0 * ppm;
+
+      for (let i = 0; i < N; i++) {
+        const sh = cuts[i + 1] - cuts[i];
+        if (sh <= 0) continue;
+        ctx.drawImage(state.bitmap, 0, cuts[i], state.w, sh,
+          x0 + i * (colW + gap), y0, colW, colH);
+      }
+
+      const blob = await new Promise((res) => {
+        elsBusy(true, "Encoding PNG…");
+        c.toBlob(res, "image/png");
+      });
+      if (!blob) throw new Error("PNG encoding failed");
+      const a = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      a.href = url;
+      a.download = `${state.name}_${settings.paper}${settings.orientation === "landscape" ? "" : "-portrait"}_${N}col_${dpi}dpi.png`;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      toast(`Saved ${a.download} (${(blob.size / 1048576).toFixed(1)} MB)`);
+    } catch (err) {
+      console.error(err);
+      toast("Export failed — try a lower DPI.");
+    } finally {
+      state.busy = false;
+      elsBusy(false);
+    }
+  }
+
+  /* ---------------- UI helpers ---------------- */
+
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("on");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.toast.classList.remove("on"), 3600);
+  }
+
+  function elsBusy(on, label) {
+    el.download.disabled = on || !state.bitmap;
+    el.download.textContent = on && label
+      ? label
+      : `Download A4 PNG (${dpiLabel(state.last && state.last.L)})`;
+  }
+
+  /* ---------------- events ---------------- */
+
+  el.browseLink.addEventListener("click", () => el.file.click());
+  el.browseBtn.addEventListener("click", () => el.file.click());
+  el.file.addEventListener("change", () => {
+    const f = el.file.files && el.file.files[0];
+    if (f) loadBlob(f, f.name);
+    el.file.value = "";
+  });
+
+  el.reset.addEventListener("click", resetImage);
+
+  // drag & drop anywhere
+  let dragDepth = 0;
+  window.addEventListener("dragenter", (e) => { e.preventDefault(); dragDepth++; el.drop.classList.add("over"); });
+  window.addEventListener("dragleave", (e) => { e.preventDefault(); if (--dragDepth <= 0) { dragDepth = 0; el.drop.classList.remove("over"); } });
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dragDepth = 0;
+    el.drop.classList.remove("over");
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f && f.type.startsWith("image/")) loadBlob(f, f.name);
+  });
+
+  window.addEventListener("paste", (e) => {
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (const it of items) {
+      if (it.type.startsWith("image/")) {
+        const f = it.getAsFile();
+        if (f) { loadBlob(f, "pasted-image.png"); break; }
+      }
+    }
+  });
+
+  el.auto.addEventListener("change", () => {
+    settings.auto = el.auto.checked;
+    el.cols.disabled = settings.auto;
+    if (!settings.auto) el.cols.value = state.last ? state.last.N : 3;
+    recompute();
+  });
+  el.cols.addEventListener("input", () => {
+    settings.columns = clamp(+el.cols.value || 1, 1, MAXN);
+    recompute();
+  });
+
+  const recomputeOpts = [
+    [el.paper, "paper"], [el.orient, "orientation"], [el.bg, "bg"], [el.dpi, "dpi"],
+  ];
+  for (const [node, key] of recomputeOpts) {
+    node.addEventListener("change", () => {
+      settings[key] = key === "dpi"
+        ? (node.value === "auto" ? "auto" : +node.value)
+        : node.value;
+      recompute();
+    });
+  }
+
+  el.margin.addEventListener("input", () => {
+    settings.margin = +el.margin.value;
+    el.marginV.textContent = settings.margin + " mm";
+    recompute();
+  });
+  el.gutter.addEventListener("input", () => {
+    settings.gutter = +el.gutter.value;
+    el.gutterV.textContent = settings.gutter + " mm";
+    recompute();
+  });
+  el.smart.addEventListener("change", () => { settings.smart = el.smart.checked; recompute(); });
+  el.trim.addEventListener("change", () => { settings.trim = el.trim.checked; recompute(); });
+
+  el.download.addEventListener("click", exportPNG);
+
+  /* ---------------- dev hook: ?src=image-url ---------------- */
+  const params = new URLSearchParams(location.search);
+  if (params.get("src")) {
+    fetch(params.get("src"))
+      .then((r) => r.blob())
+      .then((b) => loadBlob(b, params.get("name") || "image.png"))
+      .catch((e) => console.error("dev load failed", e));
+  }
+
+  // small public surface for debugging / tests
+  window.__app = {
+    state, settings, get last() { return state.last; },
+    loadBlob, recompute, exportPNG, computeLayout, chooseColumns,
+  };
+})();
+</script>
+</body>
+</html>
